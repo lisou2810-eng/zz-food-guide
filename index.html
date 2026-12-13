@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<title>香香美食 · 郑州老店图鉴</title>
+<style>
+  :root{
+    --bg:#faf7f2; --card:#fff; --ink:#2b2118; --sub:#8a7d70;
+    --brand:#c0392b; --brand2:#e67e22; --line:#efe7dd; --shadow:0 8px 30px rgba(60,40,20,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .top{background:linear-gradient(135deg,#7a1f16,#c0392b 55%,#e67e22);color:#fff;padding:40px 24px 30px;text-align:center}
+  .top .badge{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:3px 14px;border-radius:20px;font-size:12px;letter-spacing:2px;margin-bottom:12px}
+  .top h1{font-size:30px;letter-spacing:2px;font-weight:800}
+  .top p{opacity:.85;font-size:14px;margin-top:8px}
+  .top .stat{margin-top:16px;font-size:13px;opacity:.9}
+  .top .stat b{font-size:18px;color:#ffe9b0}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:22px 18px 60px}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:18px}
+  .search{border:1px solid var(--line);background:#fff;border-radius:24px;padding:9px 18px;font-size:14px;width:280px;max-width:100%;outline:none;box-shadow:var(--shadow)}
+  .search:focus{border-color:var(--brand)}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:8px}
+  .filters button{border:1px solid var(--line);background:#fff;color:var(--sub);padding:6px 16px;border-radius:20px;font-size:13px;cursor:pointer;transition:.2s}
+  .filters button:hover,.filters button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+  .catfilters{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+  .catfilters button{border:0;background:#f3ece3;color:#8a7d70;padding:4px 13px;border-radius:14px;font-size:12px;cursor:pointer;transition:.2s}
+  .catfilters button:hover,.catfilters button.on{background:var(--brand2);color:#fff}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+  .card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow);cursor:pointer;transition:transform .25s,box-shadow .25s;border:1px solid var(--line)}
+  .card:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(60,40,20,.14)}
+  .cover{height:180px;overflow:hidden;position:relative;background:#eee}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+  .card:hover .cover img{transform:scale(1.06)}
+  .district{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:3px 10px;border-radius:12px;backdrop-filter:blur(4px)}
+  .price{position:absolute;bottom:12px;right:12px;background:var(--brand2);color:#fff;font-size:13px;font-weight:700;padding:4px 11px;border-radius:14px}
+  .body{padding:16px 18px 18px}
+  .body h3{font-size:17px;font-weight:800;line-height:1.4}
+  .cat{color:var(--brand);font-size:12px;font-weight:600;margin:5px 0 8px}
+  .title{font-size:13px;color:#6b5d50;line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sig{font-size:12px;color:#5b4e42;border-top:1px dashed var(--line);padding-top:10px}
+  .sig b{color:var(--brand2)}
+  .meta{font-size:11px;color:var(--sub);margin-top:10px;display:flex;justify-content:space-between}
+
+  .modal{position:fixed;inset:0;background:rgba(20,12,6,.7);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;backdrop-filter:blur(3px)}
+  .modal.show{display:flex}
+  .sheet{background:#fff;border-radius:18px;max-width:760px;width:100%;max-height:92vh;overflow:auto;position:relative}
+  .sheet .close{position:absolute;top:12px;right:16px;background:rgba(0,0,0,.5);color:#fff;border:0;width:32px;height:32px;border-radius:50%;font-size:20px;cursor:pointer;z-index:2}
+  .sheet .hero{height:300px;overflow:hidden;border-radius:18px 18px 0 0}
+  .sheet .hero img{width:100%;height:100%;object-fit:cover}
+  .sheet .inner{padding:24px 28px 32px}
+  .sheet h2{font-size:24px;font-weight:800;line-height:1.35}
+  .sheet .sub{color:var(--brand);font-size:13px;font-weight:600;margin:8px 0 16px}
+  .info-row{display:grid;grid-template-columns:64px 1fr;gap:8px 12px;font-size:14px;margin-bottom:18px;color:#5b4e42}
+  .info-row .k{color:var(--sub)}
+  .section-t{font-size:16px;font-weight:800;margin:20px 0 12px;padding-left:10px;border-left:4px solid var(--brand)}
+  .dish{display:inline-block;background:#fbf1e9;color:#a0522d;font-size:13px;padding:5px 13px;border-radius:8px;margin:0 8px 8px 0}
+  .story{font-size:14px;color:#5b4e42;line-height:1.8;background:#faf6f0;padding:14px 16px;border-radius:10px}
+  .gallery{display:flex;gap:8px;margin-top:18px;overflow-x:auto;padding-bottom:6px}
+  .gallery img{height:110px;width:140px;object-fit:cover;border-radius:8px;flex:none;cursor:pointer}
+  .src{display:inline-block;margin-top:22px;background:var(--brand);color:#fff;text-decoration:none;padding:10px 22px;border-radius:10px;font-size:13px}
+  .foot{text-align:center;color:var(--sub);font-size:12px;padding:30px 0}
+  .empty{text-align:center;color:var(--sub);padding:60px 0;font-size:15px}
+</style>
+</head>
+<body>
+<div class="top">
+  <span class="badge">香香美食 · 郑州探店合集</span>
+  <h1>郑州老店图鉴</h1>
+  <p>数据来源：香香美食公众号原文 · 图片为原文实拍</p>
+  <div class="stat">已收录 <b id="count">0</b> 家 · 招牌菜 / 实拍图 / 地址 / 人均 / 探店看点</div>
+</div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <input class="search" id="search" placeholder="搜店名 / 招牌菜 / 地址 / 看点…">
+  </div>
+  <div class="filters" id="filters"></div>
+  <div class="catfilters" id="catfilters"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="foot">香香美食内容展示 · 仅供预览</div>
+
+<script>
+let DATA=[], curDist='全部', curCat='全部', kw='';
+fetch('stores.json').then(r=>r.json()).then(d=>{DATA=d;init()});
+
+const dishesOf=x=>(x.dishes&&x.dishes.length)?x.dishes:((x.signature||[]).map(s=>s.name));
+
+// 级联标签：每个标签只在其对应维度下确实有店时才出现，避免点开无店
+function availableDists(){
+  const s=new Set();
+  DATA.forEach(x=>{ if(curCat==='全部'||x.category===curCat) s.add(x.district); });
+  return ['全部',...[...s].sort()];
+}
+function availableCats(){
+  const s=new Set();
+  DATA.forEach(x=>{ if(curDist==='全部'||x.district===curDist) s.add(x.category); });
+  return ['全部',...[...s].sort()];
+}
+function buildButtons(){
+  let dists=availableDists();
+  if(!dists.includes(curDist)) curDist='全部';
+  let cats=availableCats();
+  if(!cats.includes(curCat)) curCat='全部';
+  const df=document.getElementById('filters');
+  df.innerHTML=dists.map(c=>`<button class="${c===curDist?'on':''}" data-c="${c}">${c}</button>`).join('');
+  df.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    curDist=b.dataset.c;
+    if(!availableCats().includes(curCat)) curCat='全部';
+    buildButtons();render();
+  });
+  const cf=document.getElementById('catfilters');
+  cf.innerHTML=cats.map(c=>`<button class="${c===curCat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  cf.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    curCat=b.dataset.c;
+    if(!availableDists().includes(curDist)) curDist='全部';
+    buildButtons();render();
+  });
+}
+function init(){
+  document.getElementById('count').textContent=DATA.length;
+  buildButtons();
+  document.getElementById('search').oninput=e=>{kw=e.target.value.trim();render()};
+  render();
+}
+function render(){
+  let list=DATA.filter(x=>(curDist==='全部'||x.district===curDist)&&(curCat==='全部'||x.category===curCat));
+  if(kw){
+    const k=kw.toLowerCase();
+    list=list.filter(x=>((x.name||'')+(x.title||'')+(x.address||'')+(dishesOf(x)||[]).join('')+'').toLowerCase().includes(k));
+  }
+  const g=document.getElementById('grid');
+  if(!list.length){g.innerHTML='<div class="empty">没有匹配的店，换个关键词试试</div>';return}
+  g.innerHTML=list.map(x=>`
+    <div class="card" onclick="open_(${x.id})">
+      <div class="cover">${x.cover?`<img src="${x.cover}" loading="lazy">`:''}<span class="district">${x.district}</span><span class="price">${x.price?('人均 ¥'+x.price):'人均 —'}</span></div>
+      <div class="body">
+        <h3>${x.name}</h3>
+        <div class="cat">${x.category||'特色美食'}</div>
+        <div class="title">${x.title||x.desc||''}</div>
+        <div class="sig"><b>招牌：</b>${(dishesOf(x).slice(0,5).join(' · '))||'详见原文'}</div>
+        <div class="meta"><span>${x.hours||''}</span><span>查看详情 →</span></div>
+      </div>
+    </div>`).join('');
+}
+function open_(id){
+  const x=DATA.find(a=>a.id===id);
+  document.getElementById('sheet').innerHTML=`
+    <button class="close" onclick="close_()">×</button>
+    <div class="hero">${x.cover?`<img src="${x.cover}">`:''}</div>
+    <div class="inner">
+      <h2>${x.name}</h2>
+      <div class="sub">${x.category||'特色美食'} · ${x.district}</div>
+      <div class="info-row">
+        <span class="k">地址</span><span>${x.address||'—'}</span>
+        <span class="k">营业</span><span>${x.hours||'—'}</span>
+        <span class="k">人均</span><span>${x.price?('¥'+x.price):'—'}</span>
+      </div>
+      ${x.title?`<div class="section-t">看点</div><div class="story" style="background:none;padding:0;color:var(--ink);font-weight:600">${x.title}</div>`:''}
+      ${(dishesOf(x).length)?`<div class="section-t">招牌菜</div><div>${dishesOf(x).map(d=>`<span class="dish">${d}</span>`).join('')}</div>`:''}
+      ${x.desc?`<div class="section-t">探店纪实</div><div class="story">${x.desc}</div>`:''}
+      <div class="gallery">${(x.gallery||[]).map(g=>`<img src="${g}" loading="lazy" onclick="window.open(this.src)">`).join('')}</div>
+      <a class="src" href="${x.source}" target="_blank">查看香香美食原文 →</a>
+    </div>`;
+  document.getElementById('modal').classList.add('show');
+}
+function close_(){document.getElementById('modal').classList.remove('show')}
+document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')close_()};
+</script>
+</body>
+</html>
